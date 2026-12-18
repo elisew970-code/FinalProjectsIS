@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Business Profit Calculator</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    background: #f5f0e9;
+    color: #292929;
+    font-family: Arial, sans-serif;
+    margin: 0;
+}
+
+nav {
+    background: #292929;
+    padding: 20px;
+    text-align: center;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    margin: 15px;
+}
+
+.container {
+    max-width: 650px;
+    margin: 40px auto;
+    background: white;
+    padding: 35px;
+    border-radius: 12px;
+    box-shadow: 0 5px 25px #00000012;
+}
+
+h1 {
+    font-family: Georgia, serif;
+    text-align: center;
+    font-size: 36px;
+}
+
+.intro {
+    text-align: center;
+    color: #666;
+    margin-bottom: 30px;
+}
+
+label {
+    display: block;
+    margin-top: 18px;
+    font-weight: bold;
+}
+
+input {
+    width: 100%;
+    padding: 12px;
+    margin-top: 7px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-size: 16px;
+}
+
+button {
+    width: 100%;
+    padding: 15px;
+    margin-top: 20px;
+    background: #292929;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+button:hover {
+    background: #655447;
+}
+
+.reset {
+    background: #ded2c3;
+    color: #292929;
+    margin-top: 10px;
+}
+
+.results {
+    background: #f5f0e9;
+    padding: 25px;
+    margin-top: 25px;
+    border-radius: 8px;
+}
+
+.result-row {
+    display: flex;
+    justify-content: space-between;
+    border-bottom: 1px solid #ddd;
+    padding: 12px 0;
+}
+
+.profit {
+    font-size: 24px;
+    font-weight: bold;
+}
+
+.bar {
+    background: #ddd;
+    height: 18px;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-top: 15px;
+}
+
+#profitBar {
+    background: #66856a;
+    height: 100%;
+    width: 0%;
+    transition: width 0.5s;
+}
+
+#message {
+    font-weight: bold;
+    line-height: 1.5;
+}
+
+footer {
+    text-align: center;
+    padding: 20px;
+    color: #666;
+}
+</style>
+</head>
+
+<body>
+
+<nav>
+    <a href="index.html">Portfolio</a>
+    <a href="scratch.html">Entrepreneurship</a>
+</nav>
+
+<div class="container">
+
+    <h1>Business Profit Calculator</h1>
+
+    <p class="intro">
+        Turn your business ideas into numbers.
+        Explore your potential profitability before
+        making your next business decision.
+    </p>
+
+    <label for="price">Selling Price per Product ($)</label>
+    <input type="number" id="price" value="24.15" min="0" step="0.01">
+
+    <label for="cost">Cost per Product ($)</label>
+    <input type="number" id="cost" value="7" min="0" step="0.01">
+
+    <label for="quantity">Number of Products Sold</label>
+    <input type="number" id="quantity" value="100" min="0" step="1">
+
+    <label for="shipping">Shipping Cost per Product ($)</label>
+    <input type="number" id="shipping" value="4" min="0" step="0.01">
+
+    <label for="ads">Total Advertising Expenses ($)</label>
+    <input type="number" id="ads" value="300" min="0" step="0.01">
+
+    <button onclick="calculate()">Calculate Profit</button>
+    <button class="reset" onclick="resetCalculator()">Reset Calculator</button>
+
+    <div class="results">
+
+        <h2>Your Business Results</h2>
+
+        <div class="result-row">
+            <span>Total Revenue</span>
+            <strong id="revenue">$0.00</strong>
+        </div>
+
+        <div class="result-row">
+            <span>Total Expenses</span>
+            <strong id="expenses">$0.00</strong>
+        </div>
+
+        <div class="result-row profit">
+            <span>Net Profit</span>
+            <strong id="profit">$0.00</strong>
+        </div>
+
+        <div class="result-row">
+            <span>Profit Margin</span>
+            <strong id="margin">0%</strong>
+        </div>
+
+        <div class="result-row">
+            <span>Break-Even Sales</span>
+            <strong id="breakEven">0 units</strong>
+        </div>
+
+        <div class="bar">
+            <div id="profitBar"></div>
+        </div>
+
+        <p id="message"></p>
+
+    </div>
+</div>
+
+<footer>
+    Created by Elise Williams | IS 201
+</footer>
+
+<script>
+function calculate() {
+
+    let price = Number(document.getElementById("price").value);
+    let cost = Number(document.getElementById("cost").value);
+    let quantity = Number(document.getElementById("quantity").value);
+    let shipping = Number(document.getElementById("shipping").value);
+    let ads = Number(document.getElementById("ads").value);
+
+    if ([price, cost, quantity, shipping, ads].some(n => n < 0)
+        || !Number.isInteger(quantity)) {
+        alert("Enter valid positive amounts and a whole number of products.");
+        return;
+    }
+
+    let revenue = price * quantity;
+    let expenses = (cost + shipping) * quantity + ads;
+    let profit = revenue - expenses;
+    let margin = revenue > 0 ? (profit / revenue) * 100 : 0;
+    let contribution = price - cost - shipping;
+
+    let breakEven = contribution > 0
+        ? Math.ceil(ads / contribution) + " units"
+        : "Not achievable";
+
+    document.getElementById("revenue").textContent =
+        "$" + revenue.toFixed(2);
+
+    document.getElementById("expenses").textContent =
+        "$" + expenses.toFixed(2);
+
+    document.getElementById("profit").textContent =
+        "$" + profit.toFixed(2);
+
+    document.getElementById("margin").textContent =
+        revenue > 0 ? margin.toFixed(1) + "%" : "N/A";
+
+    document.getElementById("breakEven").textContent =
+        breakEven;
+
+    document.getElementById("profitBar").style.width =
+        Math.max(0, Math.min(100, margin)) + "%";
+
+    let profitText = document.getElementById("profit");
+    let message = document.getElementById("message");
+
+    if (profit > 0) {
+        profitText.style.color = "green";
+        message.textContent =
+            "Great work! Your business is projected to be profitable.";
+    } else if (profit < 0) {
+        profitText.style.color = "red";
+        message.textContent =
+            "Your expenses exceed your revenue. Try adjusting your pricing or reducing costs.";
+    } else {
+        profitText.style.color = "#292929";
+        message.textContent =
+            "You are breaking even!";
+    }
+}
+
+function resetCalculator() {
+    document.getElementById("price").value = 24.15;
+    document.getElementById("cost").value = 7;
+    document.getElementById("quantity").value = 100;
+    document.getElementById("shipping").value = 4;
+    document.getElementById("ads").value = 300;
+    calculate();
+}
+
+calculate();
+</script>
+
+</body>
+</html>
